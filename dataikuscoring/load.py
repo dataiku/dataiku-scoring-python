@@ -249,10 +249,13 @@ def create_model(resources):
     algorithm_name = resources["meta"]["algorithm_name"]
 
     # Dealing with special case of MLP which has the same algorithm_name
-    # for regression and classification
+    # for regression (single-target and multi-target) and classification
     if algorithm_name == "MULTI_LAYER_PERCEPTRON":
-        if resources["meta"]["type"] == "REGRESSION":
+        prediction_type = resources["meta"]["type"]
+        if prediction_type == "REGRESSION":
             algorithm_name = "MLP_REGRESSOR"
+        elif prediction_type == "MULTI_TARGET_REGRESSION":
+            algorithm_name = "MLP_REGRESSOR_MT"
         else:
             algorithm_name = "MLP_CLASSIFIER"
     # Apply user cluster renames to the intrinsic cluster names, mirroring the DSS python/java engines.
@@ -269,6 +272,9 @@ def create_model(resources):
         "calibration": Calibrator(resources),
         "drop_rows": DropRows(resources)
     }
+
+    if resources["meta"]["type"] == "MULTI_TARGET_REGRESSION":
+        parameters["targets"] = resources["meta"]["targets"]
 
     if "threshold" in resources:
         parameters["threshold"] = resources["threshold"]

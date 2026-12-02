@@ -1,4 +1,4 @@
-from .regression import RegressionModel
+from .regression import RegressionModel, MultiTargetRegressionModel
 from .binary import BinaryModel
 from .multiclass import MulticlassModel
 from .clustering import ClusteringModel
@@ -7,6 +7,7 @@ from .mlflow import MLflowModel
 
 MODELS = {
     "REGRESSION": RegressionModel,
+    "MULTI_TARGET_REGRESSION": MultiTargetRegressionModel,
     "BINARY_PROBABILISTIC": BinaryModel,
     "MULTICLASS_PROBABILISTIC": MulticlassModel,
     "CLUSTERING": ClusteringModel
