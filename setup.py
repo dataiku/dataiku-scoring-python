@@ -5,7 +5,7 @@ import setuptools
 long_description = (open('README.md').read() + '\n\n' +
                     open('HISTORY.txt').read())
 
-VERSION = "15.2.3"
+VERSION = "15.3.0"
 
 setuptools.setup(
     name='dataiku-scoring',
