@@ -202,7 +202,11 @@ class DecisionTreeModel(Classifier, Regressor):
         return [self._predict(data) for data in self.feature_converter(X)]
 
     def _predict(self, data):
-        return self.label_dtype(self.get_terminal_node(self.root, data).label)
+        label = self.get_terminal_node(self.root, data).label
+        if np.ndim(label) == 0:
+            return self.label_dtype(label)
+        # multi-target regression
+        return np.asarray(label, dtype=self.label_dtype)
 
     def predict_proba(self, X):
         return [self._predict_proba(data) for data in X]

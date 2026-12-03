@@ -25,10 +25,7 @@ class BaseModel(object):
         return X_processed, valid_rows_mask
 
     def _compute_predict(self, X):
-        X_processed, valid_rows_mask = self._compute_preprocessed(X)
-        y_pred = np.array([None] * len(X))
-        y_pred[valid_rows_mask] = self.algorithm.predict(X_processed)
-        return y_pred
+        raise NotImplementedError
 
     def _predict(self, X):
         return self._compute_predict(X)
@@ -45,7 +42,29 @@ class BaseModel(object):
         return description
 
 
-class ClassificationModel(BaseModel):
+class BaseSingleTargetModel(BaseModel):
+    def _compute_predict(self, X):
+        X_processed, valid_rows_mask = self._compute_preprocessed(X)
+        y_pred = np.array([None] * len(X))
+        y_pred[valid_rows_mask] = self.algorithm.predict(X_processed)
+        return y_pred
+
+
+class BaseMultiTargetModel(BaseModel):
+    def __init__(self, prepare_input, preprocessings, algorithm, drop_rows, targets, **kwargs):
+        super().__init__(prepare_input, preprocessings, algorithm, drop_rows, **kwargs)
+        self.targets = targets
+
+    def _compute_predict(self, X):
+        X_processed, valid_rows_mask = self._compute_preprocessed(X)
+        y_pred = np.full((len(X), len(self.targets)), None)
+        if not valid_rows_mask.any():
+            return y_pred
+        y_pred[valid_rows_mask] = self.algorithm.predict(X_processed)
+        return y_pred
+
+
+class ClassificationModel(BaseSingleTargetModel):
     def __init__(self, prepare_input, preprocessings, algorithm, drop_rows, classes, calibration, **kwargs):
         super(ClassificationModel, self).__init__(prepare_input, preprocessings, algorithm, drop_rows)
         self.classes = classes

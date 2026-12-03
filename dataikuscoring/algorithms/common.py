@@ -16,7 +16,7 @@ class Regressor:
         raise NotImplementedError
 
     def predict(self, X):
-        """Predict target vector from a 2D numpy array input X"""
+        """Predict target vector (single-target regression) / matrix (multi-target regression) from a 2D numpy array input X"""
         raise NotImplementedError
 
 
